@@ -15,8 +15,11 @@ navigator.storage?.persist?.();
 
 const worker = new Worker('worker.js', { type: 'module' });
 let pending = 0;
+let loadStatus = 'Paleidžiama', seconds = 0;
+const clock = setInterval(() => status.textContent = `${loadStatus} · ${++seconds} s`, 1000);
 worker.onmessage = ({ data }) => {
-  if (data.status) status.textContent = data.status;
+  if (data.status) status.textContent = loadStatus = data.status;
+  if (data.ready || data.status?.startsWith('Klaida')) clearInterval(clock);
   if (data.ready) rec.disabled = false;
   if (data.done) {
     pending--;
@@ -24,7 +27,7 @@ worker.onmessage = ({ data }) => {
     if (!pending) status.textContent = stream ? 'Klausau…' : 'Paruošta';
   }
 };
-worker.onerror = e => status.textContent = 'Nepavyko paleisti modelio (v3): ' + (e.message || 'worker.js neįsikėlė');
+worker.onerror = e => { clearInterval(clock); status.textContent = 'Nepavyko paleisti modelio (v4): ' + (e.message || 'worker.js neįsikėlė'); };
 
 let stream, ctx, node, chunks = [], length = 0, silence = 0, voiced = false;
 
