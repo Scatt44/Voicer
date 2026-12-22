@@ -16,8 +16,7 @@ async function load() {
       catch (e) { saveError = e.message; throw e; }
     }
   };
-  // Dtype nustatome prieš pirmą jo panaudojimą (anksčiau jis buvo
-  // deklaruojamas žemiau, todėl paleidžiant įvykdavo TDZ klaida).
+  // GPU ir dtype nustatomi prieš bet kokį dtype naudojimą.
   const gpu = await navigator.gpu?.requestAdapter();
   const dtype = gpu?.features.has('shader-f16') ? 'q4f16' : 'q4';
   const has = async name => (await store.keys()).some(r => r.url.includes(name));
@@ -46,7 +45,7 @@ async function load() {
     : 'Paruošta, bet modelis NEIŠSAUGOTAS ' + saveError;
   postMessage({ ready: true, status: note + ` [${mode}]` });
 }
-const loading = load().catch(e => postMessage({ status: 'Klaida (v4): ' + (e?.message || e) }));
+const loading = load().catch(e => postMessage({ status: 'Klaida (v5): ' + (e?.message || e) }));
 
 onmessage = ({ data }) => {
   queue = queue.then(async () => {

@@ -1,4 +1,4 @@
-const CACHE = 'app-v4';
+const CACHE = 'app-v5';
 const SHELL = ['./', 'index.html', 'app.js', 'worker.js', 'manifest.json', 'icon.svg'];
 // Naršyklė leis jungtis tik čia (programos failai ir modelio atsisiuntimas)
 const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
@@ -7,7 +7,7 @@ const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
   "form-action 'none'";
 
 self.oninstall = e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting()));
-self.onactivate = e => e.waitUntil(Promise.all(['app-v1', 'app-v2', 'app-v3'].map(k => caches.delete(k))).then(() => clients.claim()));
+self.onactivate = e => e.waitUntil(Promise.all(['app-v1', 'app-v2', 'app-v3', 'app-v4'].map(k => caches.delete(k))).then(() => clients.claim()));
 self.onfetch = e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return e.respondWith(new Response(null, { status: 403 }));
