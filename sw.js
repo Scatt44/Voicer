@@ -1,4 +1,4 @@
-const CACHE = 'app-v1';
+const CACHE = 'app-v2';
 const SHELL = ['./', 'index.html', 'app.js', 'worker.js', 'manifest.json', 'icon.svg'];
 // Naršyklė leis jungtis tik čia (programos failai ir modelio atsisiuntimas)
 const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
@@ -6,8 +6,8 @@ const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
   "connect-src 'self' blob: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; " +
   "form-action 'none'";
 
-self.oninstall = e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => skipWaiting()));
-self.onactivate = e => e.waitUntil(clients.claim());
+self.oninstall = e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting()));
+self.onactivate = e => e.waitUntil(caches.delete('app-v1').then(() => clients.claim()));
 self.onfetch = e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return e.respondWith(new Response(null, { status: 403 }));

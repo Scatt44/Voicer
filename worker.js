@@ -1,9 +1,10 @@
-import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5';
-
 let asr, queue = Promise.resolve();
 const files = {};
 
 async function load() {
+  postMessage({ status: 'Kraunama biblioteka…' });
+  const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.5');
+  postMessage({ status: 'Ruošiamas modelis…' });
   const gpu = await navigator.gpu?.requestAdapter();
   asr = await pipeline('automatic-speech-recognition', 'onnx-community/agirdi-ONNX', {
     device: gpu ? 'webgpu' : 'wasm',
@@ -17,7 +18,7 @@ async function load() {
   });
   postMessage({ ready: true, status: gpu ? 'Paruošta' : 'Paruošta (be WebGPU veiks lėtai)' });
 }
-const loading = load().catch(e => postMessage({ status: 'Klaida: ' + e.message }));
+const loading = load().catch(e => postMessage({ status: 'Klaida (v2): ' + (e?.message || e) }));
 
 onmessage = ({ data }) => {
   queue = queue.then(async () => {

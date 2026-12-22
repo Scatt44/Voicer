@@ -24,7 +24,7 @@ worker.onmessage = ({ data }) => {
     if (!pending) status.textContent = stream ? 'Klausau…' : 'Paruošta';
   }
 };
-worker.onerror = () => status.textContent = 'Nepavyko paleisti modelio';
+worker.onerror = e => status.textContent = 'Nepavyko paleisti modelio (v2): ' + (e.message || 'worker.js neįsikėlė');
 
 let stream, ctx, node, chunks = [], length = 0, silence = 0, voiced = false;
 
