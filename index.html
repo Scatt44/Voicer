@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="lt"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diktofonas LT</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+:root{color-scheme:light dark}
+body{font:16px system-ui,sans-serif;max-width:640px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:12px;height:100dvh;box-sizing:border-box}
+textarea{flex:1;font:inherit;font-size:18px;padding:12px;border-radius:8px}
+button{font:inherit;padding:14px;border-radius:8px;border:1px solid #888}
+#rec{background:#1d6b3a;color:#fff}#rec.on{background:#b3261e}
+</style></head><body>
+<div id="status" role="status">Paruošiama…</div>
+<textarea id="text" placeholder="Čia atsiras tekstas"></textarea>
+<button id="rec" disabled>● Įrašyti</button>
+<button id="copy">Kopijuoti</button>
+<button id="clear">Išvalyti</button>
+<script type="module" src="app.js"></script>
+</body></html>
