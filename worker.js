@@ -16,6 +16,10 @@ async function load() {
       catch (e) { saveError = e.message; throw e; }
     }
   };
+  // Dtype nustatome prieš pirmą jo panaudojimą (anksčiau jis buvo
+  // deklaruojamas žemiau, todėl paleidžiant įvykdavo TDZ klaida).
+  const gpu = await navigator.gpu?.requestAdapter();
+  const dtype = gpu?.features.has('shader-f16') ? 'q4f16' : 'q4';
   const has = async name => (await store.keys()).some(r => r.url.includes(name));
   const saved = async () => await has(`encoder_model_${dtype}.onnx`) && await has(`decoder_model_merged_${dtype}.onnx`);
   // senos, didesnės versijos failai tik užima vietą
@@ -26,8 +30,6 @@ async function load() {
     throw new Error('modelis dar neišsaugotas. Įjunkite Wi-Fi ir palaukite, kol pamatysite „Paruošta“.');
   const verb = offlineReady ? 'Įkeliama iš telefono' : 'Siunčiama';
   postMessage({ status: verb + '…' });
-  const gpu = await navigator.gpu?.requestAdapter();
-  const dtype = gpu?.features.has('shader-f16') ? 'q4f16' : 'q4';
   const mode = gpu ? `WebGPU ${dtype}` : `be WebGPU, ${dtype}`;
   asr = await pipeline('automatic-speech-recognition', 'onnx-community/agirdi-ONNX', {
     device: gpu ? 'webgpu' : 'wasm',
