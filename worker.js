@@ -23,7 +23,7 @@ async function load() {
   // ?cpu adrese priverčia naudoti procesorių, jei WebGPU stringa ar rašo nesąmones
   const gpu = self.location.search.includes('cpu') ? null : adapter;
   const model = 'onnx-community/agirdi-ONNX';
-  const dtype = gpu && gpu.features?.has('shader-f16') ? 'q4f16' : 'q4';
+  const dtype = gpu && gpu.features?.has('shader-f16') && !self.location.search.includes('q4') ? 'q4f16' : 'q4';
   const threads = self.crossOriginIsolated ? 'kelios gijos' : 'viena gija';
   const mode = gpu ? `agirdi, WebGPU, ${dtype}` : `agirdi, procesorius, ${dtype}, ${threads}`;
 

@@ -32,7 +32,7 @@ worker.onmessage = ({ data }) => {
     if (!pending) status.textContent = stream ? 'Klausau…' : 'Paruošta';
   }
 };
-worker.onerror = e => { clearInterval(clock); status.textContent = 'Nepavyko paleisti modelio (v7): ' + (e.message || 'worker.js neįsikėlė'); };
+worker.onerror = e => { clearInterval(clock); status.textContent = 'Nepavyko paleisti modelio (v8): ' + (e.message || 'worker.js neįsikėlė'); };
 
 let stream, ctx, node, chunks = [], length = 0, silence = 0, voiced = false;
 
