@@ -18,12 +18,14 @@ async function load() {
     }
   };
 
-  const gpu = await navigator.gpu?.requestAdapter();
-  // Agirdi yra didelis (Whisper large-v3-turbo). Telefonuose be WebGPU
-  // naudojamas gerokai mažesnis daugiakalbis Whisper Small, kad tilptų į RAM.
-  const model = gpu ? 'onnx-community/agirdi-ONNX' : 'onnx-community/whisper-small';
+  // Visur naudojamas agirdi: su WebGPU greitai, be jo lėčiau (WASM, procesoriumi)
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  // ?cpu adrese priverčia naudoti procesorių, jei WebGPU stringa ar rašo nesąmones
+  const gpu = self.location.search.includes('cpu') ? null : adapter;
+  const model = 'onnx-community/agirdi-ONNX';
   const dtype = gpu && gpu.features?.has('shader-f16') ? 'q4f16' : 'q4';
-  const mode = gpu ? `WebGPU, ${model.includes('agirdi') ? 'agirdi' : 'Whisper Small'}, ${dtype}` : `be WebGPU, Whisper Small ${dtype} (lengvesnis telefono režimas)`;
+  const threads = self.crossOriginIsolated ? 'kelios gijos' : 'viena gija';
+  const mode = gpu ? `agirdi, WebGPU, ${dtype}` : `agirdi, procesorius, ${dtype}, ${threads}`;
 
   const keys = async () => await store.keys();
   const has = async filename => (await keys()).some(r =>

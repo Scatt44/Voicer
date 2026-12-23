@@ -14,4 +14,4 @@ Garsas ir tekstas niekur nesiunčiami. Tekstas laikomas sessionStorage.
 Modelis: agirdi (Kristijonas Raudys, MIT), mokytas su LIEPA-3 (CC BY 4.0).
 
 ## Telefonų suderinamumas
-Telefonuose be WebGPU naudojamas mažesnis daugiakalbis Whisper Small ONNX (q4), kad sumažėtų RAM poreikis. Įrenginiuose su WebGPU naudojamas agirdi-ONNX. Abiem atvejais transkripcija vyksta įrenginyje, kalba nustatyta į lietuvių.
+Visuose įrenginiuose naudojamas agirdi-ONNX: su WebGPU arba, jo nesant, procesoriumi (lėčiau). Jei su WebGPU kyla bėdų, prie adreso pridėkite `?cpu`.

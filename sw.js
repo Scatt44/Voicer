@@ -1,4 +1,4 @@
-const CACHE = 'app-v6';
+const CACHE = 'app-v7';
 const SHELL = ['./', 'index.html', 'app.js', 'worker.js', 'manifest.json', 'icon.svg'];
 // Naršyklė leis jungtis tik čia (programos failai ir modelio atsisiuntimas)
 const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
@@ -7,7 +7,7 @@ const CSP = "default-src 'self'; style-src 'unsafe-inline'; " +
   "form-action 'none'";
 
 self.oninstall = e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => skipWaiting()));
-self.onactivate = e => e.waitUntil(Promise.all(['app-v1', 'app-v2', 'app-v3', 'app-v4', 'app-v5'].map(k => caches.delete(k))).then(() => clients.claim()));
+self.onactivate = e => e.waitUntil(Promise.all(['app-v1', 'app-v2', 'app-v3', 'app-v4', 'app-v5', 'app-v6'].map(k => caches.delete(k))).then(() => clients.claim()));
 self.onfetch = e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET') return e.respondWith(new Response(null, { status: 403 }));
@@ -15,7 +15,7 @@ self.onfetch = e => {
   if (!own && url.host !== 'cdn.jsdelivr.net') return; // modelį talpina pati biblioteka
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    let res = await cache.match(e.request);
+    let res = await cache.match(e.request, { ignoreSearch: own });
     if (!res) {
       res = await fetch(e.request);
       if (res.ok) await cache.put(e.request, res.clone());
@@ -23,6 +23,9 @@ self.onfetch = e => {
     if (!own) return res;
     const headers = new Headers(res.headers);
     headers.set('Content-Security-Policy', CSP);
+    // leidžia naudoti kelias procesoriaus gijas
+    headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
     return new Response(res.body, { status: res.status, headers });
   })());
 };

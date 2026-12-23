@@ -12,8 +12,13 @@ await navigator.serviceWorker.register('sw.js');
 if (!navigator.serviceWorker.controller)
   await new Promise(r => navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }));
 navigator.storage?.persist?.();
+// vieną kartą perkrauname, kad įsigaliotų service worker antraštės
+if (!crossOriginIsolated && !sessionStorage.getItem('reloaded')) {
+  sessionStorage.setItem('reloaded', '1');
+  location.reload();
+}
 
-const worker = new Worker('worker.js', { type: 'module' });
+const worker = new Worker('worker.js' + location.search, { type: 'module' });
 let pending = 0;
 let loadStatus = 'Paleidžiama', seconds = 0;
 const clock = setInterval(() => status.textContent = `${loadStatus} · ${++seconds} s`, 1000);
@@ -27,7 +32,7 @@ worker.onmessage = ({ data }) => {
     if (!pending) status.textContent = stream ? 'Klausau…' : 'Paruošta';
   }
 };
-worker.onerror = e => { clearInterval(clock); status.textContent = 'Nepavyko paleisti modelio (v6): ' + (e.message || 'worker.js neįsikėlė'); };
+worker.onerror = e => { clearInterval(clock); status.textContent = 'Nepavyko paleisti modelio (v7): ' + (e.message || 'worker.js neįsikėlė'); };
 
 let stream, ctx, node, chunks = [], length = 0, silence = 0, voiced = false;
 
@@ -63,7 +68,7 @@ async function start() {
     // tylos pradžioje nekaupiame
     if (!voiced && chunks.length > 4) length -= chunks.shift().length;
     // kerpame ties pauze arba po 22 s
-    if (voiced && (silence > ctx.sampleRate * 0.8 || length > ctx.sampleRate * 22)) flush();
+    if (voiced && (silence > ctx.sampleRate * 2 || length > ctx.sampleRate * 22)) flush();
   };
   ctx.createMediaStreamSource(stream).connect(node);
   node.connect(ctx.destination);
